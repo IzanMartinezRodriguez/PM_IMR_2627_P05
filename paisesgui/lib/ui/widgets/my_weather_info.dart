@@ -1,42 +1,85 @@
 import 'package:flutter/material.dart';
+import 'package:paisesgui/data/repositories/weather_repository.dart';
+import 'package:paisesgui/ui/widgets/my_circular_progress_indicator.dart';
 
-class MyWeatherInfo extends StatelessWidget {
-  const MyWeatherInfo({super.key});
+// Ahora es un StatefulWidget: recibe las coordenadas y obtiene el tiempo
+// actual de la API de OpenMeteo de forma asíncrona.
+class MyWeatherInfo extends StatefulWidget {
+  const MyWeatherInfo({super.key, this.longitude, this.latitude});
+
+  final double? longitude;
+  final double? latitude;
+
+  @override
+  State<MyWeatherInfo> createState() => _MyWeatherInfoState();
+}
+
+class _MyWeatherInfoState extends State<MyWeatherInfo> {
+  // JSON con la información del tiempo (lo asignamos en initState)
+  late Future<dynamic> _clima;
+
+  @override
+  void initState() {
+    super.initState();
+    _clima = RepositoryWeather.obtenerClima(
+      longitud: widget.longitude ?? 0.0,
+      latitud: widget.latitude ?? 0.0,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    return FutureBuilder<dynamic>(
+      future: _clima,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const SizedBox(
+            height: 200,
+            child: MyCircularProgressIndicator(),
+          );
+        }
+        if (snapshot.hasError || snapshot.data == null) {
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text("No se ha podido obtener el tiempo"),
+          );
+        }
 
-    return Column(
-      children: [
-        _obtenerIconoTiempo("0"),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        final clima = snapshot.data;
+        return Column(
           children: [
-            const Icon(
-              Icons.thermostat,
-              size: 35,
+            _obtenerIconoTiempo("${clima["weathercode"]}"),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.thermostat,
+                  size: 35,
+                ),
+                Text(
+                  "${clima["temperature"]}º",
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              ],
             ),
-            Text(
-              "5º",
-              style: Theme.of(context).textTheme.headlineMedium,
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.wind_power, size: 35),
+                const SizedBox(width: 30),
+                Text(
+                  "${clima["windspeed"]} km/h",
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(width: 30),
+                obtenerWidgetDireccionViento(
+                    "${clima["winddirection"]}", context),
+              ],
             ),
           ],
-        ),
-        const SizedBox(height: 20),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.wind_power, size: 35),
-            const SizedBox(width: 30),
-            Text(
-              "20 km/h",
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(width: 30),
-            obtenerWidgetDireccionViento("0.0", context),
-          ],
-        ),
-      ],
+        );
+      },
     );
   }
 

@@ -27,8 +27,8 @@ class Pais {
     poblacion = json["poblacion"] ?? "";
     imagen = json["imagen"] ?? "";
     descripcion = json["descripcion"] ?? "";
-    latitud = json["latitud"] ?? 0.0;
-    longitud = json["longitud"] ?? 0.0;
+    latitud = (json["latitud"] as num?)?.toDouble() ?? 0.0;
+    longitud = (json["longitud"] as num?)?.toDouble() ?? 0.0;
   }
 
   @override

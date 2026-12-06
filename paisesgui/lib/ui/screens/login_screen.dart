@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:paisesgui/ui/screens/continentes_screen.dart';
 
-
 // Pantalla inicial: formulario de login.
 // Es un StatefulWidget porque necesitamos guardar en su estado la
 // clave del formulario y los controladores de los campos de texto.
@@ -16,7 +15,6 @@ class _LoginScreenState extends State<LoginScreen> {
   // Credenciales correctas (las elegimos nosotros)
   static const String _usuarioCorrecto = "pepito@yahoo.com";
   static const String _passwordCorrecta = "1234";
-
 
   // Clave que identifica el Form y nos permite validarlo
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
@@ -64,45 +62,46 @@ class _LoginScreenState extends State<LoginScreen> {
       // Credenciales correctas: entramos en la aplicación.
       // Usamos pushReplacement para que con el botón "atrás"
       // no se vuelva al formulario de login.
-    Navigator.pushReplacement<void, void>(
-    context,
-    MaterialPageRoute<void>(
-      builder: (BuildContext context) =>
-         Scaffold(body: ContinentesScreen()),
-    ),
-  );
+      Navigator.pushReplacement<void, void>(
+        context,
+        MaterialPageRoute<void>(
+          // LauncherScreen no tiene Scaffold propio, así que lo envolvemos en uno
+          builder: (BuildContext context) =>
+              Scaffold(body: ContinentesScreen()),
+        ),
+      );
     } else {
       _muestraDialogoError();
     }
   }
 
-  void _muestraDialogoError() {
-    showDialog<void>(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          title: const Text("Error"),
-          content: const Text("El usuario o la contraseña son incorrectas"),
-          actions: [
-            // Volver: cierra el diálogo y deja el formulario como estaba
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text("Volver"),
-            ),
-            // Rellenar usuario: cierra el diálogo y escribe los datos correctos
-            TextButton(
-              onPressed: () {
-                _usuarioController.text = _usuarioCorrecto;
-                _passwordController.text = _passwordCorrecta;
-                Navigator.pop(dialogContext);
-              },
-              child: const Text("Rellenar usuario"),
-            ),
-          ],
-        );
-      },
-    );
-  }
+ void _muestraDialogoError() {
+  showDialog<void>(
+    context: context,
+    builder: (BuildContext dialogContext) {
+      return AlertDialog(
+        title: const Text("Error"),
+        content: const Text("El usuario o la contraseña son incorrectas"),
+        actions: [
+          // Volver: cierra el diálogo y deja el formulario como estaba
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text("Volver"),
+          ),
+          // Rellenar usuario: escribe los datos correctos y cierra el diálogo
+          TextButton(
+            onPressed: () {
+              _usuarioController.text = _usuarioCorrecto;
+              _passwordController.text = _passwordCorrecta;
+              Navigator.pop(dialogContext);
+            },
+            child: const Text("Rellenar usuario"),
+          ),
+        ],
+      );
+    },
+  );
+}
 
   @override
   Widget build(BuildContext context) {

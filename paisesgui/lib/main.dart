@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:paisesgui/ui/screens/launcher_screen.dart';
-import 'package:paisesgui/ui/screens/login_screen.dart';
 import 'package:paisesgui/themes/tema_paises.dart';
+import 'package:paisesgui/ui/screens/login_screen.dart';
 
 void main() => runApp(const MyApp());
 
@@ -11,7 +10,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,  
+      debugShowCheckedModeBanner: false,
       title: 'Material App',
       theme: temaPaises,
       home: const Scaffold(

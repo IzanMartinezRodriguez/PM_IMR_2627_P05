@@ -3,7 +3,6 @@
 // el acceso a los datos.
 
 
-
 import 'package:paisesgui/data/services/paises_api.dart';
 import 'package:paisesgui/domain/entities/continente.dart';
 import 'package:paisesgui/domain/entities/pais.dart';

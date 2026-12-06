@@ -1,63 +1,53 @@
 import 'package:flutter/material.dart';
-import 'package:paisesgui/data/repositories/paises_repository.dart';
 import 'package:paisesgui/domain/entities/pais.dart';
 
+// Sin Scaffold: lo pone InfoPaisScreen. Recibe el país ya cargado.
 class InfoPaisGeneral extends StatelessWidget {
-  InfoPaisGeneral({super.key});
+  const InfoPaisGeneral({super.key, required this.pais});
 
-  final PaisesRepository _repository = PaisesRepository();
+  final Pais pais;
 
   @override
   Widget build(BuildContext context) {
-    Pais pais = _repository.infoPais();
+    final textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Imagen del país
-              Image.network(
-                pais.imagen ?? '',
-                width: double.infinity,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Imagen con bordes redondeados
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.network(
+              pais.imagen ?? "",
+              width: double.infinity,
+              height: 200,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => const SizedBox(
                 height: 200,
-                fit: BoxFit.cover,
+                child: Center(child: Icon(Icons.broken_image, size: 48)),
               ),
-
-              // Nombre del país
-              Container(
-                margin: const EdgeInsets.only(top: 12, left: 12),
-                child: Text(
-                  pais.nombre,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-              ),
-
-              // Capital
-              Container(
-                margin: const EdgeInsets.only(top: 4, left: 12),
-                child: Text(
-                  'Capital: ${pais.capital}',
-                  style: TextStyle(fontSize: 16, color: Colors.grey[700]),
-               
-
-                ),
-              ),
-
-              // Descripción
-              Container(
-                margin: const EdgeInsets.only(top: 20, left: 12, right: 12),
-                child: Text(
-                  pais.descripcion ?? '',
-                  textAlign: TextAlign.justify,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+          const SizedBox(height: 16),
+          // Nombre del país
+          Text(pais.nombre, style: textTheme.titleLarge),
+          const SizedBox(height: 4),
+          // Capital, en pequeño y en gris
+          Text(
+            "Capital: ${pais.capital ?? ''}",
+            style: textTheme.bodyMedium?.copyWith(color: Colors.grey[700]),
+          ),
+          const SizedBox(height: 16),
+          // Descripción
+          Text(
+            // La API devuelve los saltos de línea escapados ("\\n")
+            (pais.descripcion ?? "").replaceAll(r"\n", "\n"),
+            style: textTheme.bodySmall,
+            textAlign: TextAlign.justify,
+          ),
+        ],
       ),
     );
   }
